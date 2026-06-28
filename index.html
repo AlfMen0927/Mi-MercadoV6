@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="es-PA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1D6F42">
+  <title>Mi Mercado — Lista de Compras</title>
+  <!--
+    ╔══════════════════════════════════════════════════════════╗
+    ║           MI MERCADO — Aplicación de Compras            ║
+    ║                       Versión 6.0                       ║
+    ╠══════════════════════════════════════════════════════════╣
+    ║  Creado por:   Guillermo Custodio M.                    ║
+    ║  Marca:        GAC Company                             ║
+    ║  País:         Panamá 🇵🇦                                ║
+    ║  Año:          2026                                     ║
+    ║  Todos los derechos reservados.                         ║
+    ║  Prohibida la reproducción sin autorización.            ║
+    ╚══════════════════════════════════════════════════════════╝
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #E8EDE9; color: #0F1F16; -webkit-font-smoothing: antialiased;
+      -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+    }
+    :root {
+      --bg: #F0F4F1; --surface: #FFFFFF; --surface-2: #F5F8F6;
+      --accent: #00C06A; --accent-dark: #1D6F42; --accent-mid: #00935A;
+      --danger: #FF3B5C; --danger-dim: rgba(255,59,92,.10);
+      --warn: #FFB800; --warn-dim: rgba(255,184,0,.12);
+      --info: #3D9BFF; --info-dim: rgba(61,155,255,.10);
+      --text: #0F1F16; --text-muted: #6B7B6E; --border: #E0EAE4;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,.06); --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,.14); --shadow-green: 0 4px 20px rgba(0,192,106,.28);
+      --radius-card: 14px; --radius-input: 10px; --radius-pill: 100px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .app {
+      max-width: 430px; margin: 0 auto; height: 100dvh; height: 100vh;
+      display: flex; flex-direction: column; background: var(--bg); overflow: hidden;
+      position: relative; box-shadow: 0 0 40px rgba(0,0,0,.08);
+    }
+    @media (min-width: 431px) {
+      body { display: flex; align-items: center; justify-content: center; background: #E8EDE9; }
+      .app { border-radius: 28px; height: 92dvh; max-height: 900px; box-shadow: 0 20px 60px rgba(0,0,0,.15); }
+    }
+    @keyframes pulse-green { 0%,100%{box-shadow:0 4px 20px rgba(0,192,106,.5)} 50%{box-shadow:0 4px 30px rgba(0,192,106,.85),0 0 0 10px rgba(0,192,106,.08)} }
+    @keyframes slide-up { from{transform:translateY(40px);opacity:0} to{transform:translateY(0);opacity:1} }
+    @keyframes fade-in { from{opacity:0} to{opacity:1} }
+    @keyframes scale-in { from{transform:scale(.93);opacity:0} to{transform:scale(1);opacity:1} }
+    @keyframes toast-in { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
+    @keyframes toast-out { from{opacity:1;transform:translateY(0)} to{opacity:0;transform:translateY(8px)} }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+    * { transition: all 0.18s cubic-bezier(0.4,0,0.2,1); }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; font-size: inherit; }
+    input, select { font-family: inherit; font-size: inherit; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 100px; }
+
+    .header {
+      background: linear-gradient(135deg, #1D6F42 0%, #00935A 100%);
+      padding: 12px 16px 8px; color: white; position: sticky; top: 0; z-index: 50; flex-shrink: 0;
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; }
+    .header-logo { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 6px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .store-chip { background: rgba(255,255,255,.2); padding: 2px 12px; border-radius: 100px; font-size: 11px; font-weight: 600; color: white; display: none; }
+    .store-chip.show { display: inline-block; }
+    .icon-btn { color: white; font-size: 20px; padding: 4px; border-radius: 8px; background: transparent; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; }
+    .icon-btn:active { transform: scale(.92); }
+    .tabs { display: flex; gap: 0; margin-top: 10px; position: relative; }
+    .tab-btn { flex: 1; padding: 8px 0 10px; text-align: center; font-weight: 600; font-size: 13px; color: rgba(255,255,255,.7); background: transparent; border-bottom: 2.5px solid transparent; }
+    .tab-btn.active { color: white; border-bottom-color: var(--accent); }
+    .tab-btn:active { transform: scale(.96); }
+    .store-bar { display: flex; gap: 8px; padding: 10px 16px; overflow-x: auto; overscroll-behavior-x: contain; background: var(--bg); border-bottom: 1px solid var(--border); flex-shrink: 0; scrollbar-width: none; position: sticky; top: 88px; z-index: 20; }
+    .store-bar::-webkit-scrollbar { display: none; }
+    .store-chip-btn { padding: 6px 16px; border-radius: 100px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--surface); border: 1.5px solid var(--border); color: var(--text-muted); flex-shrink: 0; }
+    .store-chip-btn.active { background: var(--accent); border-color: var(--accent); color: white; transform: scale(1.05); box-shadow: var(--shadow-green); }
+    .store-chip-btn:active { transform: scale(.95); }
+    .search-wrap { overflow: hidden; height: 0; transition: height 0.25s ease; background: var(--bg); padding: 0 16px; flex-shrink: 0; }
+    .search-wrap.open { height: 60px; padding: 10px 16px; }
+    .search-wrap-inner { display: flex; gap: 8px; align-items: center; }
+    .search-wrap input { flex:1; padding:8px 14px; border-radius:var(--radius-input); border:1.5px solid var(--border); background:var(--surface); font-size:14px; outline:none; text-transform: uppercase; }
+    .search-wrap input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,192,106,.15); }
+    .search-wrap .close-search { color:var(--text-muted); font-size:18px; padding:4px; }
+    .main-content { flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 120px; position: relative; }
+    .tab-panel { display: none; padding: 0 16px; }
+    .tab-panel.active { display: block; }
+    .tab-panel .panel-footer { text-align: center; font-size: 11px; color: var(--text-muted); padding: 20px 0 4px; }
+    .list-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 6px; font-size: 13px; color: var(--text-muted); flex-shrink: 0; }
+    .pending-toggle { padding: 4px 14px; border-radius: 100px; font-size: 12px; font-weight: 600; background: transparent; border: 1.5px solid var(--border); color: var(--text-muted); }
+    .pending-toggle.active { background: rgba(0,192,106,.12); border-color: var(--accent); color: var(--accent-dark); }
+    .cat-wrap { margin-bottom: 8px; }
+    .cat-header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--surface); border-radius: var(--radius-card) var(--radius-card) 0 0; font-weight: 700; font-size: 14px; color: var(--text); cursor: pointer; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--border); }
+    .cat-header:active { background: var(--surface-2); }
+    .cat-header .cat-badge { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--bg); padding: 2px 10px; border-radius: 100px; }
+    .cat-header .cat-chevron { font-size: 16px; color: var(--text-muted); transition: transform 0.25s; }
+    .cat-header .cat-chevron.open { transform: rotate(90deg); }
+    .cat-body { overflow: hidden; max-height: 9999px; transition: max-height 0.35s ease; background: var(--surface); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+    .cat-body.collapsed { max-height: 0; }
+    .cat-body-inner { padding: 0 4px; }
+    .product-row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-bottom: 1px solid var(--border); cursor: pointer; min-height: 58px;
+      background: var(--surface); position: relative; transition: background 0.15s;
+    }
+    .product-row:active { background: var(--surface-2); }
+    .product-row.checked { background: rgba(0,192,106,.06); border-left: 3px solid var(--accent); padding-left: 9px; }
+    .product-row.shaking { animation: shake 0.4s ease; }
+    .product-row .checkbox { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; color: transparent; background: white; }
+    .product-row.checked .checkbox { background: var(--accent); border-color: var(--accent); color: white; }
+    .product-row .info { flex: 1; min-width: 0; }
+    .product-row .name { font-weight: 600; font-size: 14px; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; text-transform: uppercase; }
+    .product-row.checked .name { opacity: 0.8; }
+    .product-row .meta { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 1px; }
+    .product-row .prices { text-align: right; flex-shrink: 0; font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; }
+    .product-row .prices .unit-price { color: var(--text); }
+    .product-row .prices .total-price { color: var(--accent-dark); font-size: 13px; }
+    .product-row .tax-badge { font-size: 11px; background: var(--warn-dim); color: #b88600; padding: 0 6px; border-radius: 4px; }
+    .product-row .row-actions { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+    .product-row .edit-btn, .product-row .delete-btn { color: var(--text-muted); font-size: 16px; padding: 6px; border-radius: 8px; opacity: 0.7; }
+    .product-row .edit-btn:active { opacity: 1; color: var(--info); background: var(--info-dim); }
+    .product-row .delete-btn:active { opacity: 1; color: var(--danger); background: var(--danger-dim); }
+    .delta-pill { font-size: 11px; padding: 0 8px; border-radius: 100px; font-weight: 600; display: inline-block; animation: fade-in 0.3s; }
+    .delta-up { background: var(--danger-dim); color: var(--danger); }
+    .delta-down { background: rgba(0,192,106,.12); color: var(--accent-dark); }
+    .delta-eq { background: var(--bg); color: var(--text-muted); }
+    .fab { position: fixed; bottom: 100px; right: 20px; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: white; font-size: 28px; font-weight: 300; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-green); z-index: 60; animation: pulse-green 2.5s infinite; border: none; }
+    .fab:active { transform: scale(.92); }
+    .fab.hidden { display: none; }
+    .total-bar { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border); box-shadow: 0 -4px 20px rgba(0,0,0,.08); padding: 10px 16px calc(10px + var(--safe-bottom)); z-index: 40; flex-shrink: 0; }
+    .total-bar .row1 { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+    .total-bar .row2 { display: flex; justify-content: space-between; align-items: baseline; }
+    .total-bar .total-label { font-weight: 700; font-size: 14px; color: var(--text); }
+    .total-bar .total-amount { font-family: 'DM Mono', monospace; font-size: 28px; font-weight: 700; color: var(--accent-dark); letter-spacing: -0.5px; }
+    .total-bar .total-count { font-size: 13px; color: var(--text-muted); }
+    .total-bar .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .total-bar .actions button { padding: 6px 14px; border-radius: 100px; font-weight: 600; font-size: 12px; flex: 1; min-width: 60px; }
+    .total-bar .actions .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .total-bar .actions .btn-danger { background: var(--danger); color: white; }
+    .total-bar .actions .btn-primary { background: var(--accent); color: white; box-shadow: var(--shadow-green); }
+    .total-bar .actions .btn-primary:disabled { background: var(--border); color: var(--text-muted); box-shadow: none; cursor: not-allowed; }
+    .total-bar .actions button:active { transform: scale(.96); }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; display: flex; align-items: flex-end; justify-content: center; animation: fade-in 0.25s; }
+    .modal-overlay.center { align-items: center; }
+    .modal-sheet { background: var(--surface); border-radius: 20px 20px 0 0; max-width: 430px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 8px 20px 24px; animation: slide-up 0.3s ease-out; position: relative; }
+    .modal-overlay.center .modal-sheet { border-radius: 20px; max-width: 400px; margin: 20px; max-height: 85vh; animation: scale-in 0.25s ease-out; }
+    .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 100px; margin: 0 auto 12px; }
+    .modal-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.3px; }
+    .modal-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; }
+    .detail-cat { font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--bg); padding: 2px 10px; border-radius: 100px; display: inline-block; }
+    .detail-name { font-size: 20px; font-weight: 800; margin: 4px 0 2px; letter-spacing: -0.3px; text-transform: uppercase; }
+    .detail-meta { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
+    .detail-field { margin-bottom: 12px; }
+    .detail-field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
+    .detail-field select, .detail-field input { width: 100%; padding: 8px 12px; border-radius: var(--radius-input); border: 1.5px solid var(--border); background: var(--surface); font-size: 14px; outline: none; }
+    .detail-field input.upper-input { text-transform: uppercase; }
+    .detail-field select:focus, .detail-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,192,106,.12); }
+    .detail-field .qty-group { display: flex; gap: 8px; align-items: center; }
+    .detail-field .qty-group input { width: 70px; text-align: center; }
+    .detail-field .qty-group select { flex: 1; }
+    .qty-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--bg); font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
+    .qty-btn:active { transform: scale(.92); background: var(--accent); color: white; border-color: var(--accent); }
+    .detail-subtotal { background: linear-gradient(135deg, rgba(0,192,106,.08), rgba(0,192,106,.02)); border-radius: 12px; padding: 12px 16px; display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin: 12px 0 16px; border: 1px solid rgba(0,192,106,.15); }
+    .detail-subtotal span:last-child { font-family: 'DM Mono', monospace; font-size: 24px; color: var(--accent-dark); }
+    .detail-actions { display: flex; flex-direction: column; gap: 8px; }
+    .detail-actions .btn-primary { background: var(--accent); color: white; padding: 12px; border-radius: 100px; font-weight: 700; font-size: 16px; box-shadow: var(--shadow-green); }
+    .detail-actions .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); padding: 10px; border-radius: 100px; font-weight: 600; }
+    .detail-actions button:active { transform: scale(.97); }
+    .other-brand-form { background: var(--surface-2); border-radius: 12px; padding: 12px; margin-top: 8px; border: 1px solid var(--border); }
+    .other-brand-form input, .other-brand-form select { margin-bottom: 8px; width: 100%; padding: 8px 12px; border-radius: var(--radius-input); border: 1.5px solid var(--border); font-size: 14px; outline: none; }
+    .other-brand-form input:focus, .other-brand-form select:focus { border-color: var(--accent); }
+    .other-brand-form .btn-sm { padding: 6px 14px; border-radius: 100px; font-weight: 600; font-size: 12px; }
+    .btn-accent { background: var(--accent); color: white; border: none; }
+    .btn-ghost-sm { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+    .scan-section { background: var(--surface-2); border-radius: var(--radius-card); padding: 12px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .scan-section .scan-preview { max-height: 140px; object-fit: cover; border-radius: 8px; width: 100%; margin-top: 8px; }
+    .scan-section .scan-status { font-size: 13px; font-weight: 600; margin-top: 6px; }
+    .scan-btn { background: var(--accent); color: white; padding: 8px 16px; border-radius: 100px; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+    .scan-btn:active { transform: scale(.96); }
+    .search-catalog { background: var(--surface-2); border-radius: var(--radius-card); padding: 10px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .search-catalog input { width: 100%; padding: 8px 12px; border-radius: var(--radius-input); border: 1.5px solid var(--border); font-size: 14px; outline: none; text-transform: uppercase; }
+    .search-result { padding: 8px 12px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .search-result:active { background: var(--bg); }
+    .search-result .sr-name { font-weight: 600; font-size: 14px; text-transform: uppercase; }
+    .search-result .sr-meta { font-size: 12px; color: var(--text-muted); }
+    .search-result .sr-price { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; }
+    .history-empty { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .history-empty .big-icon { font-size: 48px; margin-bottom: 12px; }
+    .history-card { background: var(--surface); border-radius: var(--radius-card); padding: 12px 16px; margin-bottom: 10px; box-shadow: var(--shadow-sm); cursor: pointer; border: 1px solid var(--border); }
+    .history-card:active { transform: scale(.99); }
+    .history-card .hc-header { display: flex; justify-content: space-between; align-items: center; }
+    .history-card .hc-date { font-weight: 600; font-size: 14px; }
+    .history-card .hc-total { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 700; color: var(--accent-dark); }
+    .history-detail { padding-top: 10px; border-top: 1px solid var(--border); margin-top: 10px; }
+    .stats-item { background: var(--surface); border-radius: var(--radius-card); padding: 10px 14px; margin-bottom: 8px; border: 1px solid var(--border); cursor: pointer; }
+    .stats-item .si-name { font-weight: 600; font-size: 14px; text-transform: uppercase; }
+    .stats-item .si-price { font-family: 'DM Mono', monospace; font-size: 15px; font-weight: 700; color: var(--accent-dark); }
+    .toast-container { position: fixed; bottom: calc(90px + var(--safe-bottom)); left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; max-width: 400px; width: 90%; }
+    .toast { background: #1a2a22; color: white; padding: 10px 18px; border-radius: 100px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg); animation: toast-in 0.3s ease-out; pointer-events: auto; display: flex; align-items: center; gap: 12px; width: 100%; justify-content: center; }
+    .toast.success { background: var(--accent-dark); }
+    .toast.error { background: var(--danger); }
+    .toast.info { background: #1a2a3a; }
+    .toast .toast-undo { background: rgba(255,255,255,.2); color: white; padding: 2px 12px; border-radius: 100px; font-weight: 600; font-size: 12px; }
+    .toast.out { animation: toast-out 0.25s ease-in forwards; }
+    input[type="text"].upper, input[type="text"].upper-input { text-transform: uppercase; }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="header">
+    <div class="header-top">
+      <div class="header-logo">🛒 MI MERCADO</div>
+      <div class="header-actions">
+        <span class="store-chip" id="storeChip"></span>
+        <button class="icon-btn" id="searchToggle" aria-label="Buscar">🔍</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="lista">📋 LISTA</button>
+      <button class="tab-btn" data-tab="historial">📦 ANTERIORES</button>
+      <button class="tab-btn" data-tab="estadisticas">📈 PRECIOS</button>
+    </div>
+  </header>
+  <div class="search-wrap" id="searchWrap">
+    <div class="search-wrap-inner">
+      <input type="text" id="searchInput" placeholder="BUSCAR PRODUCTOS..." autocomplete="off" class="upper-input">
+      <button class="close-search" id="searchClose">✕</button>
+    </div>
+  </div>
+  <div class="store-bar" id="storeBar">
+    <button class="store-chip-btn active" data-store="">🏪 TODAS</button>
+    <button class="store-chip-btn" data-store="elrey">🏪 EL REY</button>
+    <button class="store-chip-btn" data-store="super99">🛒 SUPER 99</button>
+    <button class="store-chip-btn" data-store="pricesmart">📦 PRICESMART</button>
+    <button class="store-chip-btn" data-store="ribasmith">🏬 RIBA SMITH</button>
+    <button class="store-chip-btn" data-store="felipemotta">🍷 FELIPE MOTTA</button>
+  </div>
+  <div class="main-content" id="mainContent">
+    <div class="tab-panel active" id="panel-lista">
+      <div class="list-toolbar">
+        <span id="listStats">0 PRODUCTOS · 0 EN CARRITO</span>
+        <button class="pending-toggle" id="pendingToggle">⏳ PENDIENTES</button>
+      </div>
+      <div id="categoryList"></div>
+      <div class="panel-footer">© 2026 GUILLERMO CUSTODIO M. · GAC COMPANY · MI MERCADO · PANAMÁ 🇵🇦 · v6.0</div>
+    </div>
+    <div class="tab-panel" id="panel-historial">
+      <div id="historyList"></div>
+      <div class="panel-footer">© 2026 GUILLERMO CUSTODIO M. · GAC COMPANY · MI MERCADO · PANAMÁ 🇵🇦 · v6.0</div>
+    </div>
+    <div class="tab-panel" id="panel-estadisticas">
+      <div class="stats-search"><input type="text" id="statsSearch" placeholder="📈 BUSCAR PRODUCTO CON HISTORIAL DE PRECIOS..." class="upper-input"></div>
+      <div id="statsList"></div>
+      <div class="panel-footer">© 2026 GUILLERMO CUSTODIO M. · GAC COMPANY · MI MERCADO · PANAMÁ 🇵🇦 · v6.0</div>
+    </div>
+  </div>
+  <button class="fab" id="fabAdd" aria-label="AGREGAR PRODUCTO">＋</button>
+  <div class="total-bar" id="totalBar">
+    <div class="row1"><span id="subtotalLabel">SUBTOTAL: B/. 0.00</span><span id="taxLabel">ITBMS: +B/. 0.00</span></div>
+    <div class="row2">
+      <span class="total-label">TOTAL A PAGAR</span>
+      <span class="total-amount" id="totalAmount">B/. 0.00</span>
+      <span class="total-count" id="totalCount">0 PROD.</span>
+    </div>
+    <div class="actions">
+      <button class="btn-secondary" id="resetListBtn">🔄 REINICIAR</button>
+      <button class="btn-danger" id="resetAllBtn">🗑 RESET</button>
+      <button class="btn-primary" id="payBtn" disabled>💳 PAGAR Y GUARDAR</button>
+    </div>
+  </div>
+  <div class="toast-container" id="toastContainer"></div>
+  <div id="modalContainer"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+//  MI MERCADO v6.0 — GUILLERMO CUSTODIO M. · GAC COMPANY · PANAMÁ 🇵🇦
+// ═══════════════════════════════════════════════════════════════════════
+
+const STORES = { elrey:'EL REY', super99:'SUPER 99', pricesmart:'PRICESMART', ribasmith:'RIBA SMITH', felipemotta:'FELIPE MOTTA' };
+const STORE_EMOJI = { elrey:'🏪', super99:'🛒', pricesmart:'📦', ribasmith:'🏬', felipemotta:'🍷' };
+const UNITS = ['UNIDAD','KG','LB','OZ','G','L','ML','PAQUETE'];
+const CATEGORIES = ['CARNES Y AVES','LÁCTEOS Y HUEVOS','GRANOS Y CEREALES','ENLATADOS Y CONSERVAS','LIMPIEZA DEL HOGAR','HIGIENE PERSONAL','PANADERÍA Y REPOSTERÍA','BEBIDAS','ACEITES Y CONDIMENTOS','FRUTAS Y VERDURAS','CONGELADOS','PASTAS Y ARROZ','OTROS'];
+const CAT_EMOJI = {
+  'CARNES Y AVES':'🥩','LÁCTEOS Y HUEVOS':'🥛','GRANOS Y CEREALES':'🌾','ENLATADOS Y CONSERVAS':'🥫',
+  'LIMPIEZA DEL HOGAR':'🧴','HIGIENE PERSONAL':'🧼','PANADERÍA Y REPOSTERÍA':'🍞','BEBIDAS':'🥤',
+  'ACEITES Y CONDIMENTOS':'🫙','FRUTAS Y VERDURAS':'🥦','CONGELADOS':'🧊','PASTAS Y ARROZ':'🍝','OTROS':'📦'
+};
+
+const PRODUCTS_BASE = [
+  { id:'p1', cat:'CARNES Y AVES', name:'PECHUGA DE POLLO', meta:'1 KG', prices:[3.20,3.50], brands:[{name:'MELO',price:3.20,size:'1 KG'},{name:'RICA',price:3.50,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p2', cat:'CARNES Y AVES', name:'MUSLOS DE POLLO', meta:'1 KG', prices:[2.80,3.10], brands:[{name:'MELO',price:2.80,size:'1 KG'},{name:'RICA',price:3.10,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p3', cat:'CARNES Y AVES', name:'CARNE MOLIDA', meta:'1 KG', prices:[4.50,4.90], brands:[{name:'MELO',price:4.50,size:'1 KG'},{name:'RICA',price:4.90,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p4', cat:'CARNES Y AVES', name:'BISTEC DE RES', meta:'1 KG', prices:[5.20,5.60], brands:[{name:'MELO',price:5.20,size:'1 KG'},{name:'RICA',price:5.60,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p5', cat:'CARNES Y AVES', name:'TOCINO AHUMADO', meta:'500 G', prices:[2.10,2.40], brands:[{name:'MELO',price:2.10,size:'500 G'},{name:'RICA',price:2.40,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p6', cat:'CARNES Y AVES', name:'SALCHICHA', meta:'500 G', prices:[1.80,2.00], brands:[{name:'MELO',price:1.80,size:'500 G'},{name:'RICA',price:2.00,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p7', cat:'CARNES Y AVES', name:'CHULETA DE CERDO', meta:'1 KG', prices:[4.00,4.30], brands:[{name:'MELO',price:4.00,size:'1 KG'},{name:'RICA',price:4.30,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p8', cat:'LÁCTEOS Y HUEVOS', name:'LECHE ENTERA', meta:'1 L', prices:[1.20,1.35], brands:[{name:'DOS PINOS',price:1.20,size:'1 L'},{name:'BONLAC',price:1.35,size:'1 L'}], taxable:false, qty:1, unit:'L', custom:false },
+  { id:'p9', cat:'LÁCTEOS Y HUEVOS', name:'LECHE DESCREMADA', meta:'1 L', prices:[1.30,1.45], brands:[{name:'DOS PINOS',price:1.30,size:'1 L'},{name:'BONLAC',price:1.45,size:'1 L'}], taxable:false, qty:1, unit:'L', custom:false },
+  { id:'p10', cat:'LÁCTEOS Y HUEVOS', name:'QUESO BLANCO', meta:'500 G', prices:[2.40,2.70], brands:[{name:'DOS PINOS',price:2.40,size:'500 G'},{name:'LA VAQUITA',price:2.70,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p11', cat:'LÁCTEOS Y HUEVOS', name:'QUESO AMARILLO', meta:'500 G', prices:[3.00,3.30], brands:[{name:'DOS PINOS',price:3.00,size:'500 G'},{name:'LA VAQUITA',price:3.30,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p12', cat:'LÁCTEOS Y HUEVOS', name:'MANTEQUILLA', meta:'250 G', prices:[1.90,2.10], brands:[{name:'DOS PINOS',price:1.90,size:'250 G'},{name:'BONLAC',price:2.10,size:'250 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p13', cat:'LÁCTEOS Y HUEVOS', name:'YOGUR NATURAL', meta:'1 L', prices:[1.60,1.80], brands:[{name:'DOS PINOS',price:1.60,size:'1 L'},{name:'BONLAC',price:1.80,size:'1 L'}], taxable:false, qty:1, unit:'L', custom:false },
+  { id:'p14', cat:'LÁCTEOS Y HUEVOS', name:'CREMA DE LECHE', meta:'500 ML', prices:[2.20,2.50], brands:[{name:'DOS PINOS',price:2.20,size:'500 ML'},{name:'BONLAC',price:2.50,size:'500 ML'}], taxable:false, qty:1, unit:'ML', custom:false },
+  { id:'p15', cat:'LÁCTEOS Y HUEVOS', name:'HUEVOS', meta:'12 UNIDADES', prices:[2.00,2.30], brands:[{name:'DOS PINOS',price:2.00,size:'12 UNID'},{name:'RICA',price:2.30,size:'12 UNID'}], taxable:false, qty:1, unit:'UNIDAD', custom:false },
+  { id:'p16', cat:'GRANOS Y CEREALES', name:'ARROZ BLANCO', meta:'2 KG', prices:[1.20,1.40], brands:[{name:'CRISTAL',price:1.20,size:'2 KG'},{name:'GOYA',price:1.40,size:'2 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p17', cat:'GRANOS Y CEREALES', name:'FRIJOLES NEGROS', meta:'500 G', prices:[0.90,1.10], brands:[{name:'GOYA',price:0.90,size:'500 G'},{name:'RICA',price:1.10,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p18', cat:'GRANOS Y CEREALES', name:'LENTEJAS', meta:'500 G', prices:[0.80,1.00], brands:[{name:'GOYA',price:0.80,size:'500 G'},{name:'RICA',price:1.00,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p19', cat:'GRANOS Y CEREALES', name:'AVENA', meta:'1 KG', prices:[1.50,1.70], brands:[{name:'QUAKER',price:1.50,size:'1 KG'},{name:'RICA',price:1.70,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p20', cat:'GRANOS Y CEREALES', name:'MAÍZ MOLIDO', meta:'1 KG', prices:[0.70,0.90], brands:[{name:'GOYA',price:0.70,size:'1 KG'},{name:'RICA',price:0.90,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p21', cat:'ENLATADOS Y CONSERVAS', name:'ATÚN EN AGUA', meta:'170 G', prices:[1.10,1.30], brands:[{name:'GOYA',price:1.10,size:'170 G'},{name:'VAN CAMP',price:1.30,size:'170 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p22', cat:'ENLATADOS Y CONSERVAS', name:'SARDINAS EN SALSA', meta:'200 G', prices:[0.80,1.00], brands:[{name:'GOYA',price:0.80,size:'200 G'},{name:'ISABEL',price:1.00,size:'200 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p23', cat:'ENLATADOS Y CONSERVAS', name:'FRIJOLES EN LATA', meta:'400 G', prices:[0.90,1.10], brands:[{name:'GOYA',price:0.90,size:'400 G'},{name:'RICA',price:1.10,size:'400 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p24', cat:'ENLATADOS Y CONSERVAS', name:'MAÍZ DULCE', meta:'300 G', prices:[0.70,0.90], brands:[{name:'GOYA',price:0.70,size:'300 G'},{name:'RICA',price:0.90,size:'300 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p25', cat:'ENLATADOS Y CONSERVAS', name:'TOMATE TRITURADO', meta:'400 G', prices:[0.60,0.80], brands:[{name:'GOYA',price:0.60,size:'400 G'},{name:'RICA',price:0.80,size:'400 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p26', cat:'ENLATADOS Y CONSERVAS', name:'PASTA DE TOMATE', meta:'150 G', prices:[0.50,0.70], brands:[{name:'GOYA',price:0.50,size:'150 G'},{name:'RICA',price:0.70,size:'150 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p27', cat:'LIMPIEZA DEL HOGAR', name:'DETERGENTE LÍQUIDO', meta:'1 L', prices:[2.20,2.60], brands:[{name:'ACE',price:2.20,size:'1 L'},{name:'TIDE',price:2.60,size:'1 L'}], taxable:true, qty:1, unit:'L', custom:false },
+  { id:'p28', cat:'LIMPIEZA DEL HOGAR', name:'SUAVIZANTE', meta:'1 L', prices:[1.80,2.10], brands:[{name:'DOWNY',price:1.80,size:'1 L'},{name:'SUAVITEL',price:2.10,size:'1 L'}], taxable:true, qty:1, unit:'L', custom:false },
+  { id:'p29', cat:'LIMPIEZA DEL HOGAR', name:'DESENGRASANTE', meta:'500 ML', prices:[1.40,1.70], brands:[{name:'MR. MÚSCULO',price:1.40,size:'500 ML'},{name:'TIDE',price:1.70,size:'500 ML'}], taxable:true, qty:1, unit:'ML', custom:false },
+  { id:'p30', cat:'LIMPIEZA DEL HOGAR', name:'PAPEL HIGIÉNICO', meta:'8 ROLLOS', prices:[2.50,2.90], brands:[{name:'SCOTT',price:2.50,size:'8 ROLLOS'},{name:'PÉTALO',price:2.90,size:'8 ROLLOS'}], taxable:true, qty:1, unit:'UNIDAD', custom:false },
+  { id:'p31', cat:'LIMPIEZA DEL HOGAR', name:'LAVAVAJILLAS', meta:'500 ML', prices:[1.60,1.90], brands:[{name:'AXION',price:1.60,size:'500 ML'},{name:'AJAX',price:1.90,size:'500 ML'}], taxable:true, qty:1, unit:'ML', custom:false },
+  { id:'p32', cat:'LIMPIEZA DEL HOGAR', name:'CLORO', meta:'1 L', prices:[0.80,1.00], brands:[{name:'CLOROX',price:0.80,size:'1 L'},{name:'RICA',price:1.00,size:'1 L'}], taxable:true, qty:1, unit:'L', custom:false },
+  { id:'p33', cat:'LIMPIEZA DEL HOGAR', name:'BOLSAS DE BASURA', meta:'30 UNIDADES', prices:[1.20,1.50], brands:[{name:'GLAD',price:1.20,size:'30 UNID'},{name:'PÉTALO',price:1.50,size:'30 UNID'}], taxable:true, qty:1, unit:'UNIDAD', custom:false },
+  { id:'p34', cat:'HIGIENE PERSONAL', name:'JABÓN DE BARRA', meta:'4 UNIDADES', prices:[1.30,1.60], brands:[{name:'DOVE',price:1.30,size:'4 UNID'},{name:'PALMOLIVE',price:1.60,size:'4 UNID'}], taxable:true, qty:1, unit:'UNIDAD', custom:false },
+  { id:'p35', cat:'HIGIENE PERSONAL', name:'SHAMPOO', meta:'400 ML', prices:[2.80,3.20], brands:[{name:'HEAD & SHOULDERS',price:2.80,size:'400 ML'},{name:'PANTENE',price:3.20,size:'400 ML'}], taxable:true, qty:1, unit:'ML', custom:false },
+  { id:'p36', cat:'HIGIENE PERSONAL', name:'PASTA DENTAL', meta:'100 G', prices:[1.00,1.30], brands:[{name:'COLGATE',price:1.00,size:'100 G'},{name:'CREST',price:1.30,size:'100 G'}], taxable:true, qty:1, unit:'G', custom:false },
+  { id:'p37', cat:'HIGIENE PERSONAL', name:'DESODORANTE', meta:'100 ML', prices:[2.00,2.40], brands:[{name:'REXONA',price:2.00,size:'100 ML'},{name:'DOVE',price:2.40,size:'100 ML'}], taxable:true, qty:1, unit:'ML', custom:false },
+  { id:'p38', cat:'HIGIENE PERSONAL', name:'PAPEL TOALLA', meta:'2 ROLLOS', prices:[1.40,1.70], brands:[{name:'SCOTT',price:1.40,size:'2 ROLLOS'},{name:'PÉTALO',price:1.70,size:'2 ROLLOS'}], taxable:true, qty:1, unit:'UNIDAD', custom:false },
+  { id:'p39', cat:'PANADERÍA Y REPOSTERÍA', name:'PAN MOLDE BLANCO', meta:'500 G', prices:[1.20,1.40], brands:[{name:'BIMBO',price:1.20,size:'500 G'},{name:'NESTLÉ',price:1.40,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p40', cat:'PANADERÍA Y REPOSTERÍA', name:'PAN MOLDE INTEGRAL', meta:'500 G', prices:[1.40,1.60], brands:[{name:'BIMBO',price:1.40,size:'500 G'},{name:'NESTLÉ',price:1.60,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p41', cat:'PANADERÍA Y REPOSTERÍA', name:'GALLETAS SODA', meta:'200 G', prices:[0.80,1.00], brands:[{name:'NABISCO',price:0.80,size:'200 G'},{name:'RICA',price:1.00,size:'200 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p42', cat:'PANADERÍA Y REPOSTERÍA', name:'HARINA DE TRIGO', meta:'1 KG', prices:[0.90,1.10], brands:[{name:'RICA',price:0.90,size:'1 KG'},{name:'GOYA',price:1.10,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p43', cat:'PANADERÍA Y REPOSTERÍA', name:'AZÚCAR BLANCA', meta:'1 KG', prices:[0.80,1.00], brands:[{name:'RICA',price:0.80,size:'1 KG'},{name:'GOYA',price:1.00,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p44', cat:'BEBIDAS', name:'AGUA EMBOTELLADA', meta:'6 L', prices:[1.50,1.80], brands:[{name:'DASANI',price:1.50,size:'6 L'},{name:'CIEL',price:1.80,size:'6 L'}], taxable:false, qty:1, unit:'L', custom:false },
+  { id:'p45', cat:'BEBIDAS', name:'JUGO DE NARANJA', meta:'1 L', prices:[1.80,2.10], brands:[{name:'DEL VALLE',price:1.80,size:'1 L'},{name:'TROPICANA',price:2.10,size:'1 L'}], taxable:false, qty:1, unit:'L', custom:false },
+  { id:'p46', cat:'BEBIDAS', name:'REFRESCO EN LATA', meta:'355 ML', prices:[0.60,0.80], brands:[{name:'COCA-COLA',price:0.60,size:'355 ML'},{name:'PEPSI',price:0.80,size:'355 ML'}], taxable:false, qty:1, unit:'ML', custom:false },
+  { id:'p47', cat:'BEBIDAS', name:'CAFÉ MOLIDO', meta:'500 G', prices:[2.50,2.90], brands:[{name:'DURÁN',price:2.50,size:'500 G'},{name:'CAFÉ CATURRA',price:2.90,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p48', cat:'BEBIDAS', name:'TÉ EN BOLSAS', meta:'20 BOLSAS', prices:[1.00,1.30], brands:[{name:'LIPTON',price:1.00,size:'20 BOLSAS'},{name:'TWINING',price:1.30,size:'20 BOLSAS'}], taxable:false, qty:1, unit:'UNIDAD', custom:false },
+  { id:'p49', cat:'BEBIDAS', name:'LECHE DE COCO', meta:'500 ML', prices:[1.10,1.30], brands:[{name:'GOYA',price:1.10,size:'500 ML'},{name:'RICA',price:1.30,size:'500 ML'}], taxable:false, qty:1, unit:'ML', custom:false },
+  { id:'p50', cat:'ACEITES Y CONDIMENTOS', name:'ACEITE VEGETAL', meta:'1 L', prices:[1.60,1.90], brands:[{name:'MAZOLA',price:1.60,size:'1 L'},{name:'CRISA',price:1.90,size:'1 L'}], taxable:false, qty:1, unit:'L', custom:false },
+  { id:'p51', cat:'ACEITES Y CONDIMENTOS', name:'ACEITE DE OLIVA', meta:'500 ML', prices:[3.50,4.00], brands:[{name:'BORGES',price:3.50,size:'500 ML'},{name:'CARBONELL',price:4.00,size:'500 ML'}], taxable:false, qty:1, unit:'ML', custom:false },
+  { id:'p52', cat:'ACEITES Y CONDIMENTOS', name:'SAL DE MESA', meta:'1 KG', prices:[0.40,0.60], brands:[{name:'RICA',price:0.40,size:'1 KG'},{name:'GOYA',price:0.60,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p53', cat:'ACEITES Y CONDIMENTOS', name:'KÉTCHUP', meta:'500 ML', prices:[0.90,1.10], brands:[{name:'HEINZ',price:0.90,size:'500 ML'},{name:'RICA',price:1.10,size:'500 ML'}], taxable:false, qty:1, unit:'ML', custom:false },
+  { id:'p54', cat:'ACEITES Y CONDIMENTOS', name:'MAYONESA', meta:'500 ML', prices:[1.30,1.60], brands:[{name:'HEINZ',price:1.30,size:'500 ML'},{name:'RICA',price:1.60,size:'500 ML'}], taxable:false, qty:1, unit:'ML', custom:false },
+  { id:'p55', cat:'ACEITES Y CONDIMENTOS', name:'VINAGRE DE VINO', meta:'500 ML', prices:[0.80,1.00], brands:[{name:'RICA',price:0.80,size:'500 ML'},{name:'GOYA',price:1.00,size:'500 ML'}], taxable:false, qty:1, unit:'ML', custom:false },
+  { id:'p56', cat:'ACEITES Y CONDIMENTOS', name:'SAZÓN COMPLETO', meta:'150 G', prices:[0.50,0.70], brands:[{name:'GOYA',price:0.50,size:'150 G'},{name:'RICA',price:0.70,size:'150 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p57', cat:'ACEITES Y CONDIMENTOS', name:'AJO EN POLVO', meta:'100 G', prices:[0.60,0.80], brands:[{name:'RICA',price:0.60,size:'100 G'},{name:'GOYA',price:0.80,size:'100 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p58', cat:'FRUTAS Y VERDURAS', name:'TOMATE', meta:'1 KG', prices:[1.20,1.50], brands:[{name:'MERCADO',price:1.20,size:'1 KG'},{name:'RICA',price:1.50,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p59', cat:'FRUTAS Y VERDURAS', name:'CEBOLLA', meta:'1 KG', prices:[0.80,1.00], brands:[{name:'MERCADO',price:0.80,size:'1 KG'},{name:'RICA',price:1.00,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p60', cat:'FRUTAS Y VERDURAS', name:'PAPA', meta:'1 KG', prices:[0.90,1.10], brands:[{name:'MERCADO',price:0.90,size:'1 KG'},{name:'RICA',price:1.10,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p61', cat:'FRUTAS Y VERDURAS', name:'PLÁTANO', meta:'1 KG', prices:[0.70,0.90], brands:[{name:'MERCADO',price:0.70,size:'1 KG'},{name:'RICA',price:0.90,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p62', cat:'FRUTAS Y VERDURAS', name:'AJÍ', meta:'1 KG', prices:[2.00,2.30], brands:[{name:'MERCADO',price:2.00,size:'1 KG'},{name:'RICA',price:2.30,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p63', cat:'FRUTAS Y VERDURAS', name:'ZANAHORIA', meta:'1 KG', prices:[0.80,1.00], brands:[{name:'MERCADO',price:0.80,size:'1 KG'},{name:'RICA',price:1.00,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p64', cat:'FRUTAS Y VERDURAS', name:'LIMÓN', meta:'1 KG', prices:[0.90,1.20], brands:[{name:'MERCADO',price:0.90,size:'1 KG'},{name:'RICA',price:1.20,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p65', cat:'FRUTAS Y VERDURAS', name:'LECHUGA', meta:'UNIDAD', prices:[0.50,0.70], brands:[{name:'MERCADO',price:0.50,size:'UNIDAD'},{name:'RICA',price:0.70,size:'UNIDAD'}], taxable:false, qty:1, unit:'UNIDAD', custom:false },
+  { id:'p66', cat:'CONGELADOS', name:'CAMARONES', meta:'1 KG', prices:[5.50,6.00], brands:[{name:'MELO',price:5.50,size:'1 KG'},{name:'RICA',price:6.00,size:'1 KG'}], taxable:false, qty:1, unit:'KG', custom:false },
+  { id:'p67', cat:'CONGELADOS', name:'PAPAS FRITAS', meta:'500 G', prices:[1.20,1.40], brands:[{name:'MCCAIN',price:1.20,size:'500 G'},{name:'RICA',price:1.40,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p68', cat:'CONGELADOS', name:'HELADO DE VAINILLA', meta:'1 L', prices:[2.50,2.90], brands:[{name:'NESTLÉ',price:2.50,size:'1 L'},{name:'DOS PINOS',price:2.90,size:'1 L'}], taxable:false, qty:1, unit:'L', custom:false },
+  { id:'p69', cat:'CONGELADOS', name:'VEGETALES MIXTOS', meta:'500 G', prices:[0.90,1.10], brands:[{name:'GREEN GIANT',price:0.90,size:'500 G'},{name:'RICA',price:1.10,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p70', cat:'PASTAS Y ARROZ', name:'ESPAGUETI', meta:'500 G', prices:[0.60,0.80], brands:[{name:'GOYA',price:0.60,size:'500 G'},{name:'RICA',price:0.80,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p71', cat:'PASTAS Y ARROZ', name:'PENNE', meta:'500 G', prices:[0.70,0.90], brands:[{name:'GOYA',price:0.70,size:'500 G'},{name:'RICA',price:0.90,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p72', cat:'PASTAS Y ARROZ', name:'FIDEOS', meta:'500 G', prices:[0.50,0.70], brands:[{name:'GOYA',price:0.50,size:'500 G'},{name:'RICA',price:0.70,size:'500 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p73', cat:'PASTAS Y ARROZ', name:'ARROZ PREPARADO', meta:'250 G', prices:[0.80,1.00], brands:[{name:'GOYA',price:0.80,size:'250 G'},{name:'RICA',price:1.00,size:'250 G'}], taxable:false, qty:1, unit:'G', custom:false },
+  { id:'p74', cat:'PASTAS Y ARROZ', name:'SOPA INSTANTÁNEA', meta:'60 G', prices:[0.30,0.50], brands:[{name:'MARUCHAN',price:0.30,size:'60 G'},{name:'RICA',price:0.50,size:'60 G'}], taxable:false, qty:1, unit:'G', custom:false },
+];
+
+let state = {
+  activeStore: '',
+  storePrices: {},
+  cart: {},
+  customProducts: [],
+  collapsedCats: {},
+  showPending: false,
+  purchaseHistory: [],
+  lastPurchase: null,
+  priceTimeline: {},
+  hiddenProducts: []
+};
+
+let allProducts = [];
+let saveTimer = null;
+let currentDetailProduct = null;
+let undoTimeout = null;
+let toastCounter = 0;
+let longPressTimer = null;
+
+function fmt(n) { return 'B/. ' + Number(n || 0).toFixed(2); }
+function fmtNum(n) { return Number(n || 0).toFixed(2); }
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function toUpper(s) { return (s || '').toUpperCase().trim(); }
+function getPrice(p) {
+  if (state.activeStore && state.storePrices[state.activeStore]?.[p.id] != null) return state.storePrices[state.activeStore][p.id];
+  return p.prices[0] || 0;
+}
+function isChecked(pid) { return !!(state.cart[pid]?.checked); }
+function getCartQty(pid) { return state.cart[pid]?.qty || 0; }
+function getCartUnit(pid) { return state.cart[pid]?.unit || 'UNIDAD'; }
+function getCartPrice(pid) { return state.cart[pid]?.price || 0; }
+function getCartBrand(pid) { return state.cart[pid]?.brand || ''; }
+function isHidden(pid) { return state.hiddenProducts.includes(pid); }
+
+function formatDate(iso) {
+  if(!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-PA', { weekday:'short', day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+function monthLabel(iso) {
+  if(!iso) return '';
+  return new Date(iso).toLocaleDateString('es-PA', { month:'short', year:'2-digit' });
+}
+function getProduct(id) { return allProducts.find(p => p.id === id); }
+function getStoreLabel(id) { return STORES[id] || 'TODAS'; }
+function getStoreEmoji(id) { return STORE_EMOJI[id] || '🏪'; }
+function getCatEmoji(cat) { return CAT_EMOJI[cat] || '📦'; }
+function getLastPrice(p) {
+  if (!state.lastPurchase) return null;
+  const item = state.lastPurchase.items.find(i => i.id === p.id);
+  return item ? item.price : null;
+}
+function getProductTimeline(id) { return state.priceTimeline[id] || []; }
+
+function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem('miMercado_v6', JSON.stringify(state)); } catch(e) {}
+  }, 150);
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem('miMercado_v6');
+    if (raw) { const parsed = JSON.parse(raw); state = { ...state, ...parsed }; }
+  } catch(e) {}
+  allProducts = [...PRODUCTS_BASE];
+  if (state.customProducts) {
+    state.customProducts.forEach(p => { if(!allProducts.find(x=>x.id===p.id)) allProducts.push(p); });
+  }
+  if (!state.hiddenProducts) state.hiddenProducts = [];
+  Object.keys(state.cart).forEach(pid => {
+    const p = getProduct(pid);
+    if (!p) { delete state.cart[pid]; return; }
+    if (state.cart[pid].checked === undefined) state.cart[pid].checked = true;
+  });
+}
+
+function renderList() {
+  const container = document.getElementById('categoryList');
+  if (!container) return;
+  const pending = state.showPending;
+  const cats = {};
+  allProducts.forEach(p => {
+    if (isHidden(p.id) && !state.cart[p.id]) return;
+    if (!cats[p.cat]) cats[p.cat] = [];
+    cats[p.cat].push(p);
+  });
+  let html = '';
+  const catNames = Object.keys(cats);
+  let totalChecked = 0;
+  let totalProducts = 0;
+
+  catNames.forEach(cat => {
+    const products = cats[cat];
+    const visibleProducts = pending ? products.filter(p => !isChecked(p.id)) : products;
+    if (visibleProducts.length === 0) return;
+    totalProducts += products.length;
+    const checkedInCat = products.filter(p => isChecked(p.id)).length;
+    totalChecked += checkedInCat;
+    const isCollapsed = state.collapsedCats[cat] || false;
+    html += `<div class="cat-wrap">`;
+    html += `<div class="cat-header" data-cat="${cat}">
+      <span>${getCatEmoji(cat)} ${cat}</span>
+      ${checkedInCat > 0 ? `<span class="cat-badge">✓ ${checkedInCat}/${products.length}</span>` : ''}
+      <span class="cat-chevron ${isCollapsed?'':'open'}">›</span>
+    </div>`;
+    html += `<div class="cat-body ${isCollapsed?'collapsed':''}"><div class="cat-body-inner">`;
+    visibleProducts.forEach(p => {
+      const checked = isChecked(p.id);
+      const price = getPrice(p) || p.prices[0] || 0;
+      const qty = getCartQty(p.id) || p.qty || 1;
+      const unit = getCartUnit(p.id) || p.unit || 'UNIDAD';
+      const total = price * qty;
+      const lastPrice = getLastPrice(p);
+      let deltaHtml = '';
+      if (lastPrice !== null && lastPrice > 0) {
+        const diff = price - lastPrice;
+        if (Math.abs(diff) < 0.005) deltaHtml = `<span class="delta-pill delta-eq">= IGUAL</span>`;
+        else if (diff > 0) deltaHtml = `<span class="delta-pill delta-up">↑ +${fmtNum(diff)}</span>`;
+        else deltaHtml = `<span class="delta-pill delta-down">↓ -${fmtNum(Math.abs(diff))}</span>`;
+      }
+      const taxBadge = p.taxable ? `<span class="tax-badge">🧾</span>` : '';
+      const isCustom = p.custom || false;
+      html += `<div class="product-row ${checked?'checked':''}" data-id="${p.id}" id="row-${p.id}">
+        <div class="checkbox" data-check="${p.id}">${checked?'✓':''}</div>
+        <div class="info">
+          <div class="name">${p.name} ${taxBadge}</div>
+          <div class="meta">${p.meta} · ${unit} ${deltaHtml}</div>
+        </div>
+        <div class="prices">
+          ${checked ? `<div class="total-price">${fmt(total)}</div><div class="unit-price">${fmt(price)} × ${qty}</div>` : `<div class="unit-price">${fmt(price)}</div>`}
+        </div>
+        <div class="row-actions">
+          <button class="edit-btn" data-edit="${p.id}" title="EDITAR NOMBRE">✎</button>
+          <button class="delete-btn" data-del="${p.id}" title="ELIMINAR">🗑</button>
+        </div>
+      </div>`;
+    });
+    html += `</div></div></div>`;
+  });
+
+  container.innerHTML = html || '<div style="padding:20px;text-align:center;color:var(--text-muted);">NO HAY PRODUCTOS EN ESTA CATEGORÍA.</div>';
+  document.getElementById('listStats').textContent = `${totalProducts} PRODUCTOS · ${totalChecked} EN CARRITO`;
+  updateTotalBar();
+  attachListEvents();
+}
+
+function updateTotalBar() {
+  let subtotal = 0, tax = 0, count = 0;
+  Object.keys(state.cart).forEach(pid => {
+    const entry = state.cart[pid];
+    if (!entry?.checked) return;
+    const p = getProduct(pid);
+    if (!p) return;
+    const price = entry.price || getPrice(p) || p.prices[0] || 0;
+    const qty = entry.qty || p.qty || 1;
+    const itemTotal = price * qty;
+    subtotal += itemTotal;
+    if (p.taxable) tax += itemTotal * 0.07;
+    count++;
+  });
+  const total = subtotal + tax;
+  document.getElementById('subtotalLabel').textContent = `SUBTOTAL: ${fmt(subtotal)}`;
+  document.getElementById('taxLabel').textContent = `ITBMS: +${fmt(tax)}`;
+  document.getElementById('totalAmount').textContent = fmt(total);
+  document.getElementById('totalCount').textContent = `${count} PROD.`;
+  document.getElementById('payBtn').disabled = count === 0;
+}
+
+function attachListEvents() {
+  document.querySelectorAll('.checkbox[data-check]').forEach(el => {
+    el.onclick = (e) => { e.stopPropagation(); toggleCheck(el.dataset.check); };
+  });
+  document.querySelectorAll('.product-row[data-id]').forEach(el => {
+    el.onclick = (e) => {
+      if (e.target.closest('.checkbox') || e.target.closest('.edit-btn') || e.target.closest('.delete-btn')) return;
+      openDetail(el.dataset.id);
+    };
+    // Long press para eliminar
+    el.addEventListener('touchstart', (e) => {
+      if (e.target.closest('.checkbox') || e.target.closest('.edit-btn') || e.target.closest('.delete-btn')) return;
+      longPressTimer = setTimeout(() => {
+        el.classList.add('shaking');
+        setTimeout(() => el.classList.remove('shaking'), 400);
+        confirmDeleteProduct(el.dataset.id);
+      }, 800);
+    }, { passive: true });
+    el.addEventListener('touchend', () => clearTimeout(longPressTimer));
+    el.addEventListener('touchmove', () => clearTimeout(longPressTimer));
+    el.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.checkbox') || e.target.closest('.edit-btn') || e.target.closest('.delete-btn')) return;
+      longPressTimer = setTimeout(() => {
+        el.classList.add('shaking');
+        setTimeout(() => el.classList.remove('shaking'), 400);
+        confirmDeleteProduct(el.dataset.id);
+      }, 800);
+    });
+    el.addEventListener('mouseup', () => clearTimeout(longPressTimer));
+    el.addEventListener('mouseleave', () => clearTimeout(longPressTimer));
+  });
+  document.querySelectorAll('.cat-header').forEach(el => {
+    el.onclick = () => {
+      const cat = el.dataset.cat;
+      state.collapsedCats[cat] = !state.collapsedCats[cat];
+      saveState();
+      renderList();
+    };
+  });
+  document.querySelectorAll('.edit-btn').forEach(el => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      openEditName(el.dataset.edit);
+    };
+  });
+  document.querySelectorAll('.delete-btn').forEach(el => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      confirmDeleteProduct(el.dataset.del);
+    };
+  });
+}
+
+function toggleCheck(pid) {
+  const p = getProduct(pid);
+  if (!p) return;
+  const checked = isChecked(pid);
+  if (checked) {
+    const price = getCartPrice(pid) || getPrice(p) || p.prices[0] || 0;
+    delete state.cart[pid];
+    saveState(); renderList();
+    if (price > 0) {
+      showUndoToast(`QUITADO: ${p.name}`, () => {
+        state.cart[pid] = { qty: p.qty||1, unit: p.unit||'UNIDAD', price: price, brand: p.brands[0]?.name||'', checked: true };
+        saveState(); renderList();
+        showToast('ACCIÓN DESHECHA', 'info');
+      });
+    }
+  } else {
+    const price = getPrice(p) || p.prices[0] || 0;
+    const brand = p.brands[0]?.name || '';
+    state.cart[pid] = { qty: p.qty||1, unit: p.unit||'UNIDAD', price, brand, checked: true };
+    saveState(); renderList();
+    showToast(`${p.name} AGREGADO ✓`, 'success');
+  }
+}
+
+function openEditName(pid) {
+  const p = getProduct(pid);
+  if (!p) return;
+  const html = `
+    <div class="modal-sheet" style="max-width:380px;margin:20px;border-radius:20px;">
+      <div style="text-align:center;font-size:28px;margin:8px 0 4px;">✎</div>
+      <div class="modal-title text-center">EDITAR NOMBRE</div>
+      <p style="text-align:center;color:var(--text-muted);margin-bottom:16px;">Producto: ${p.name}</p>
+      <div class="detail-field">
+        <label>NUEVO NOMBRE (MAYÚSCULAS)</label>
+        <input type="text" id="editNameInput" class="upper-input" value="${p.name}" placeholder="ESCRIBIR EN MAYÚSCULAS..." autocomplete="off">
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-ghost" style="flex:1;padding:10px;border-radius:100px;border:1px solid var(--border);font-weight:600;" onclick="closeModal()">CANCELAR</button>
+        <button style="flex:1;padding:10px;border-radius:100px;background:var(--accent);color:white;font-weight:600;border:none;" onclick="confirmEditName('${pid}')">GUARDAR</button>
+      </div>
+    </div>
+  `;
+  showModal(html, 'center');
+  setTimeout(() => {
+    const inp = document.getElementById('editNameInput');
+    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }, 300);
+}
+
+function confirmEditName(pid) {
+  const input = document.getElementById('editNameInput');
+  const newName = toUpper(input?.value || '');
+  if (newName.length < 2) { showToast('EL NOMBRE DEBE TENER AL MENOS 2 CARACTERES', 'error'); return; }
+  const p = getProduct(pid);
+  if (p) {
+    const oldName = p.name;
+    p.name = newName;
+    saveState();
+    closeModal();
+    renderList();
+    showToast(`NOMBRE ACTUALIZADO: ${oldName} → ${newName}`, 'success');
+  }
+}
+
+function confirmDeleteProduct(pid) {
+  const p = getProduct(pid);
+  if (!p) return;
+  showModal(`
+    <div class="modal-sheet" style="max-width:380px;margin:20px;border-radius:20px;">
+      <div style="text-align:center;font-size:32px;margin:8px 0 4px;">🗑️</div>
+      <div class="modal-title text-center">¿ELIMINAR PRODUCTO?</div>
+      <p style="text-align:center;color:var(--text-muted);margin-bottom:8px;">${p.name}</p>
+      <p style="text-align:center;color:var(--danger);font-size:12px;margin-bottom:16px;">El producto será ocultado del listado.</p>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-ghost" style="flex:1;padding:10px;border-radius:100px;border:1px solid var(--border);font-weight:600;" onclick="closeModal()">CANCELAR</button>
+        <button style="flex:1;padding:10px;border-radius:100px;background:var(--danger);color:white;font-weight:600;border:none;" onclick="doDeleteProduct('${pid}')">ELIMINAR</button>
+      </div>
+    </div>
+  `, 'center');
+}
+
+function doDeleteProduct(pid) {
+  closeModal();
+  const p = getProduct(pid);
+  if (!p) return;
+  if (p.custom) {
+    const idx = allProducts.findIndex(x => x.id === pid);
+    if (idx > -1) allProducts.splice(idx, 1);
+    if (state.customProducts) {
+      const ci = state.customProducts.findIndex(x => x.id === pid);
+      if (ci > -1) state.customProducts.splice(ci, 1);
+    }
+    delete state.cart[pid];
+  } else {
+    if (!state.hiddenProducts.includes(pid)) state.hiddenProducts.push(pid);
+    delete state.cart[pid];
+  }
+  saveState();
+  renderList();
+  showUndoToast(`ELIMINADO: ${p.name}`, () => {
+    if (!p.custom && state.hiddenProducts.includes(pid)) {
+      state.hiddenProducts = state.hiddenProducts.filter(x => x !== pid);
+    }
+    if (p.custom) {
+      allProducts.push(p);
+      if (!state.customProducts) state.customProducts = [];
+      state.customProducts.push(p);
+    }
+    saveState();
+    renderList();
+    showToast('PRODUCTO RESTAURADO', 'info');
+  });
+}
+
+function openDetail(pid) {
+  const p = getProduct(pid);
+  if (!p) return;
+  currentDetailProduct = p;
+  const checked = isChecked(pid);
+  const price = getCartPrice(pid) || getPrice(p) || p.prices[0] || 0;
+  const qty = getCartQty(pid) || p.qty || 1;
+  const unit = getCartUnit(pid) || p.unit || 'UNIDAD';
+  const brand = getCartBrand(pid) || p.brands[0]?.name || '';
+
+  const brandOptions = p.brands.map(b =>
+    `<option value="${b.name}" ${b.name===brand?'selected':''}>${b.name} — ${fmt(b.price)} — ${b.size||''}</option>`
+  ).join('');
+  const unitOptions = UNITS.map(u => `<option value="${u}" ${u===unit?'selected':''}>${u}</option>`).join('');
+  const subtotal = price * qty;
+
+  const html = `
+    <div class="modal-sheet" id="detailSheet">
+      <div class="modal-handle"></div>
+      <div class="detail-cat">${getCatEmoji(p.cat)} ${p.cat}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin:4px 0;">
+        <div class="detail-name" style="flex:1;">${p.name}</div>
+        <button style="background:var(--info-dim);color:var(--info);border:none;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600;" onclick="closeModal();openEditName('${pid}');">✎ EDITAR</button>
+      </div>
+      <div class="detail-meta">${p.meta} · ${p.taxable?'🧾 APLICA ITBMS 7%':'SIN ITBMS'}</div>
+      <div class="detail-field">
+        <label>MARCA</label>
+        <select id="detailBrand">${brandOptions}<option value="__OTHER__">OTRAS...</option></select>
+        <div id="otherBrandForm" class="other-brand-form" style="display:none;"></div>
+      </div>
+      <div class="detail-field">
+        <label>PRECIO UNITARIO ${state.activeStore ? '· '+getStoreLabel(state.activeStore) : ''}</label>
+        <input type="number" id="detailPrice" value="${price}" step="0.01" min="0" max="9999.99">
+      </div>
+      <div class="detail-field">
+        <label>CANTIDAD Y UNIDAD</label>
+        <div class="qty-group">
+          <button class="qty-btn" id="detailQtyDec">−</button>
+          <input type="number" id="detailQty" value="${qty}" step="0.1" min="0.1" max="999">
+          <button class="qty-btn" id="detailQtyInc">+</button>
+          <select id="detailUnit">${unitOptions}</select>
+        </div>
+      </div>
+      <div class="detail-subtotal">
+        <span>SUBTOTAL ESTIMADO</span>
+        <span id="detailSubtotal">${fmt(subtotal)}</span>
+      </div>
+      <div class="detail-actions">
+        <button class="btn-primary" id="detailSave">${checked ? '✓ ACTUALIZAR' : '➕ AGREGAR AL CARRITO'}</button>
+        <button class="btn-ghost" id="detailCancel">CANCELAR</button>
+      </div>
+    </div>
+  `;
+  showModal(html, 'bottom');
+  setupDetailEvents(p, checked);
+}
+
+function setupDetailEvents(p, wasChecked) {
+  const brandSel = document.getElementById('detailBrand');
+  const priceInput = document.getElementById('detailPrice');
+  const qtyInput = document.getElementById('detailQty');
+  const unitSel = document.getElementById('detailUnit');
+  const subtotalSpan = document.getElementById('detailSubtotal');
+  const otherForm = document.getElementById('otherBrandForm');
+
+  function updateSubtotal() {
+    const price = parseFloat(priceInput.value) || 0;
+    const qty = parseFloat(qtyInput.value) || 1;
+    subtotalSpan.textContent = fmt(price * qty);
+  }
+
+  brandSel.onchange = () => {
+    if (brandSel.value === '__OTHER__') {
+      otherForm.style.display = 'block';
+      otherForm.innerHTML = `
+        <label style="font-size:12px;font-weight:600;color:var(--text-muted);">AGREGAR NUEVA MARCA</label>
+        <input type="text" id="otherBrandName" placeholder="NOMBRE DE LA MARCA" class="upper-input" style="margin-bottom:6px;">
+        <input type="number" id="otherBrandPrice" placeholder="PRECIO" step="0.01" min="0" style="margin-bottom:6px;">
+        <input type="text" id="otherBrandSize" placeholder="TAMAÑO O PESO (EJ: 500 G)" class="upper-input" style="margin-bottom:6px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:8px;">
+          <input type="checkbox" id="otherBrandTaxable"> ¿APLICA ITBMS 7%?
+        </label>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm btn-accent" id="saveOtherBrand">GUARDAR MARCA</button>
+          <button class="btn-sm btn-ghost-sm" id="cancelOtherBrand">CANCELAR</button>
+        </div>
+      `;
+      document.getElementById('saveOtherBrand').onclick = () => {
+        const name = toUpper(document.getElementById('otherBrandName')?.value || '');
+        const price = parseFloat(document.getElementById('otherBrandPrice')?.value) || 0;
+        const size = toUpper(document.getElementById('otherBrandSize')?.value || '');
+        const taxable = document.getElementById('otherBrandTaxable')?.checked || false;
+        if (name.length < 1) { showToast('INGRESA EL NOMBRE DE LA MARCA', 'error'); return; }
+        if (price < 0.01) { showToast('EL PRECIO DEBE SER MAYOR A 0', 'error'); return; }
+        const newBrand = { name, price, size: size || 'N/D' };
+        p.brands.push(newBrand);
+        if (taxable) p.taxable = true;
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = `${name} — ${fmt(price)} — ${size||'N/D'}`;
+        opt.selected = true;
+        const otherOpt = brandSel.querySelector('option[value="__OTHER__"]');
+        brandSel.insertBefore(opt, otherOpt);
+        priceInput.value = price;
+        otherForm.style.display = 'none';
+        updateSubtotal();
+        showToast(`MARCA AGREGADA: ${name}`, 'success');
+        saveState();
+      };
+      document.getElementById('cancelOtherBrand').onclick = () => {
+        otherForm.style.display = 'none';
+        if (p.brands.length > 0) brandSel.value = p.brands[0].name;
+      };
+    } else {
+      otherForm.style.display = 'none';
+      const selected = p.brands.find(b => b.name === brandSel.value);
+      if (selected) { priceInput.value = selected.price; updateSubtotal(); }
+    }
+  };
+
+  priceInput.oninput = updateSubtotal;
+  qtyInput.oninput = updateSubtotal;
+  unitSel.onchange = updateSubtotal;
+
+  document.getElementById('detailQtyDec').onclick = () => {
+    let v = parseFloat(qtyInput.value) || 1;
+    v = Math.max(0.1, v - 0.1);
+    qtyInput.value = Math.round(v * 10) / 10;
+    updateSubtotal();
+  };
+  document.getElementById('detailQtyInc').onclick = () => {
+    let v = parseFloat(qtyInput.value) || 1;
+    v = Math.min(999, v + 0.1);
+    qtyInput.value = Math.round(v * 10) / 10;
+    updateSubtotal();
+  };
+  document.getElementById('detailCancel').onclick = closeModal;
+  document.getElementById('detailSave').onclick = () => {
+    const price = parseFloat(priceInput.value) || 0;
+    const qty = parseFloat(qtyInput.value) || 1;
+    const unit = unitSel.value;
+    const brand = brandSel.value === '__OTHER__' ? (p.brands[p.brands.length-1]?.name || '') : brandSel.value;
+    if (price < 0.01) { showToast('EL PRECIO DEBE SER MAYOR A 0', 'error'); return; }
+    if (state.activeStore) {
+      if (!state.storePrices[state.activeStore]) state.storePrices[state.activeStore] = {};
+      state.storePrices[state.activeStore][p.id] = price;
+    }
+    state.cart[p.id] = { qty, unit, price, brand, checked: true };
+    saveState();
+    closeModal();
+    renderList();
+    showToast(`${p.name} ${wasChecked ? 'ACTUALIZADO' : 'AGREGADO'} ✓`, 'success');
+  };
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyList');
+  if (!container) return;
+  if (!state.purchaseHistory || state.purchaseHistory.length === 0) {
+    container.innerHTML = `<div class="history-empty"><div class="big-icon">📦</div><div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px;">SIN COMPRAS REGISTRADAS</div><p style="color:var(--text-muted);">AGREGA PRODUCTOS AL CARRITO,<br>COMPLETA TU SELECCIÓN Y TOCA 💳 PAGAR</p><button style="margin-top:16px;padding:8px 24px;border-radius:100px;background:var(--accent);color:white;font-weight:600;border:none;" onclick="switchTab('lista')">IR A LA LISTA →</button></div>`;
+    return;
+  }
+  let html = '';
+  state.purchaseHistory.forEach((purchase, idx) => {
+    const storeLabel = purchase.store ? getStoreLabel(purchase.store) : 'SIN TIENDA';
+    const storeEmoji = purchase.store ? getStoreEmoji(purchase.store) : '🏪';
+    const dateStr = formatDate(purchase.date);
+    const total = purchase.total || purchase.subtotal || 0;
+    html += `<div class="history-card" data-hidx="${idx}">
+      <div class="hc-header"><div><span class="hc-date">${storeEmoji} ${dateStr}</span><br><span style="font-size:13px;color:var(--text-muted);">${storeLabel} · ${purchase.items.length} PRODUCTOS</span></div><span class="hc-total">${fmt(total)}</span></div>
+      <div class="history-detail" id="hd-${idx}" style="display:none;">
+        ${purchase.items.map(item => `<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px solid var(--border);"><span style="text-transform:uppercase;">${item.name} · ${item.brand||''} <span style="color:var(--text-muted);">${item.qty} ${item.unit} × ${fmt(item.price)}</span></span><span style="font-family:'DM Mono',monospace;">${fmt(item.price*item.qty)}</span></div>`).join('')}
+        <div style="display:flex;justify-content:space-between;font-weight:700;padding-top:6px;margin-top:4px;border-top:2px solid var(--border);"><span>SUBTOTAL ${fmt(purchase.subtotal)}</span>${purchase.tax?`<span>ITBMS +${fmt(purchase.tax)}</span>`:''}<span style="font-size:16px;color:var(--accent-dark);">TOTAL ${fmt(total)}</span></div>
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html;
+  container.querySelectorAll('.history-card').forEach(el => {
+    el.onclick = () => {
+      const hidx = el.dataset.hidx;
+      const detail = document.getElementById('hd-'+hidx);
+      if (detail) {
+        const isOpen = detail.style.display !== 'none';
+        container.querySelectorAll('.history-detail').forEach(d => d.style.display = 'none');
+        detail.style.display = isOpen ? 'none' : 'block';
+      }
+    };
+  });
+}
+
+function renderStats(filter = '') {
+  const container = document.getElementById('statsList');
+  if (!container) return;
+  const hasData = Object.keys(state.priceTimeline).some(k => state.priceTimeline[k]?.length > 0);
+  if (!hasData) {
+    container.innerHTML = `<div class="history-empty"><div class="big-icon">📊</div><div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px;">SIN HISTORIAL DE PRECIOS</div><p style="color:var(--text-muted);">REGISTRA COMPRAS PARA VER ESTADÍSTICAS DE PRECIOS.</p></div>`;
+    return;
+  }
+  const filtered = allProducts.filter(p => {
+    const tl = getProductTimeline(p.id);
+    if (tl.length === 0) return false;
+    if (filter.trim()) return p.name.toLowerCase().includes(filter.toLowerCase());
+    return true;
+  });
+  if (filtered.length === 0) {
+    container.innerHTML = `<p style="padding:20px;text-align:center;color:var(--text-muted);">NO HAY PRODUCTOS QUE COINCIDAN CON "${filter}"</p>`;
+    return;
+  }
+  container.innerHTML = filtered.map(p => {
+    const tl = getProductTimeline(p.id);
+    const prices = tl.map(e => e.price);
+    const current = getPrice(p) || p.prices[0] || 0;
+    const avg = prices.reduce((a,b)=>a+b,0)/prices.length;
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    return `<div class="stats-item" data-sid="${p.id}">
+      <div class="si-top"><div><span class="si-name">${p.name}</span><br><span style="font-size:12px;color:var(--text-muted);">${p.cat} · ${tl.length} REGISTROS</span></div><span class="si-price">${fmt(current)}</span></div>
+      <div class="stats-panel" id="sp-${p.id}" style="display:none;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;">
+          <div style="background:var(--surface-2);border-radius:10px;padding:8px;text-align:center;"><div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:var(--accent-dark);">${fmt(current)}</div><div style="font-size:10px;color:var(--text-muted);">ACTUAL</div></div>
+          <div style="background:var(--surface-2);border-radius:10px;padding:8px;text-align:center;"><div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:var(--warn);">${fmt(avg)}</div><div style="font-size:10px;color:var(--text-muted);">PROMEDIO</div></div>
+          <div style="background:var(--surface-2);border-radius:10px;padding:8px;text-align:center;"><div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:var(--info);">${fmt(min)}</div><div style="font-size:10px;color:var(--text-muted);">MÍNIMO</div></div>
+          <div style="background:var(--surface-2);border-radius:10px;padding:8px;text-align:center;"><div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:var(--danger);">${fmt(max)}</div><div style="font-size:10px;color:var(--text-muted);">MÁXIMO</div></div>
+        </div>
+        <div style="max-height:200px;overflow-y:auto;">
+          ${[...tl].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,48).map(e => `<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--border);"><span>${formatDate(e.date)}</span><span style="font-family:'DM Mono',monospace;">${fmt(e.price)}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  container.querySelectorAll('.stats-item').forEach(el => {
+    el.onclick = () => {
+      const panel = document.getElementById('sp-'+el.dataset.sid);
+      if (!panel) return;
+      container.querySelectorAll('.stats-panel').forEach(p => p.style.display = 'none');
+      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    };
+  });
+}
+
+function showModal(html, mode = 'bottom') {
+  const container = document.getElementById('modalContainer');
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay' + (mode === 'center' ? ' center' : '');
+  overlay.innerHTML = html;
+  overlay.onclick = (e) => { if (e.target === overlay) closeModal(); };
+  container.innerHTML = '';
+  container.appendChild(overlay);
+  const focusable = overlay.querySelector('button, input, select');
+  if (focusable) setTimeout(() => focusable.focus(), 50);
+}
+
+function closeModal() {
+  document.getElementById('modalContainer').innerHTML = '';
+  currentDetailProduct = null;
+}
+
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const id = 't' + Date.now() + (toastCounter++);
+  const div = document.createElement('div');
+  div.className = `toast ${type}`;
+  div.id = id;
+  div.innerHTML = `<span>${msg}</span>`;
+  container.appendChild(div);
+  while (container.children.length > 3) { const f = container.firstChild; if(f){f.classList.add('out');setTimeout(()=>f.remove(),300);} }
+  setTimeout(() => { const el = document.getElementById(id); if(el){el.classList.add('out');setTimeout(()=>el.remove(),300);} }, 3000);
+}
+
+function showUndoToast(msg, undoCb) {
+  const container = document.getElementById('toastContainer');
+  const id = 'u' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'toast info';
+  div.id = id;
+  div.innerHTML = `<span>${msg}</span><button class="toast-undo">DESHACER</button>`;
+  container.appendChild(div);
+  while (container.children.length > 3) { const f = container.firstChild; if(f){f.classList.add('out');setTimeout(()=>f.remove(),300);} }
+  div.querySelector('.toast-undo').onclick = () => {
+    if (undoCb) undoCb();
+    const el = document.getElementById(id);
+    if(el){el.classList.add('out');setTimeout(()=>el.remove(),300);}
+    clearTimeout(undoTimeout);
+  };
+  undoTimeout = setTimeout(() => { const el = document.getElementById(id); if(el){el.classList.add('out');setTimeout(()=>el.remove(),300);} }, 4000);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('panel-'+tab)?.classList.add('active');
+  document.querySelector(`.tab-btn[data-tab="${tab}"]`)?.classList.add('active');
+  document.getElementById('fabAdd').classList.toggle('hidden', tab !== 'lista');
+  if (tab === 'historial') renderHistory();
+  if (tab === 'estadisticas') renderStats();
+  if (tab === 'lista') renderList();
+}
+
+function openPaymentModal() {
+  const items = [];
+  let subtotal = 0, tax = 0, count = 0;
+  Object.keys(state.cart).forEach(pid => {
+    const entry = state.cart[pid];
+    if (!entry?.checked) return;
+    const p = getProduct(pid);
+    if (!p) return;
+    const price = entry.price || getPrice(p) || p.prices[0] || 0;
+    const qty = entry.qty || p.qty || 1;
+    const itemTotal = price * qty;
+    subtotal += itemTotal;
+    if (p.taxable) tax += itemTotal * 0.07;
+    count++;
+    items.push({ ...p, qty, unit: entry.unit||p.unit||'UNIDAD', price, brand: entry.brand||p.brands[0]?.name||'' });
+  });
+  if (count === 0) { showToast('NO HAY PRODUCTOS SELECCIONADOS', 'error'); return; }
+  const total = subtotal + tax;
+  const storeLabel = state.activeStore ? getStoreLabel(state.activeStore) : 'SIN TIENDA';
+  const storeEmoji = state.activeStore ? getStoreEmoji(state.activeStore) : '🏪';
+  showModal(`
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">CONFIRMAR COMPRA</div>
+      <div style="font-size:14px;color:var(--text-muted);margin-bottom:12px;">REVISA EL RESUMEN ANTES DE REGISTRAR</div>
+      <div style="background:var(--surface-2);border-radius:12px;padding:10px 14px;margin-bottom:10px;"><div><strong>${storeEmoji} ${storeLabel}</strong></div><div style="font-size:12px;color:var(--text-muted);">${formatDate(new Date().toISOString())}</div></div>
+      <div style="max-height:240px;overflow-y:auto;margin-bottom:8px;">
+        ${items.map(item => `<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px solid var(--border);"><span style="text-transform:uppercase;">${item.name} · ${item.brand} <span style="color:var(--text-muted);">${item.qty} ${item.unit} × ${fmt(item.price)}</span></span><span style="font-family:'DM Mono',monospace;">${fmt(item.price*item.qty)}</span></div>`).join('')}
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span>SUBTOTAL</span><span style="font-family:'DM Mono',monospace;">${fmt(subtotal)}</span></div>
+        ${tax>0?`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted);"><span>ITBMS 7%</span><span style="font-family:'DM Mono',monospace;">+${fmt(tax)}</span></div>`:''}
+        <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;color:var(--accent-dark);margin-top:4px;border-top:2px solid var(--border);padding-top:6px;"><span>TOTAL PAGADO</span><span style="font-family:'DM Mono',monospace;">${fmt(total)}</span></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn-ghost" style="flex:1;padding:10px;border-radius:100px;border:1px solid var(--border);font-weight:600;" onclick="closeModal()">CANCELAR</button>
+        <button style="flex:1;padding:10px;border-radius:100px;background:var(--accent);color:white;font-weight:700;border:none;box-shadow:var(--shadow-green);" onclick="confirmPayment()">✓ CONFIRMAR PAGO</button>
+      </div>
+    </div>
+  `, 'bottom');
+  window._paymentItems = items;
+  window._paymentSubtotal = subtotal;
+  window._paymentTax = tax;
+  window._paymentTotal = total;
+}
+
+function confirmPayment() {
+  const items = window._paymentItems || [];
+  if (items.length === 0) { showToast('NO HAY ITEMS', 'error'); return; }
+  const store = state.activeStore || '';
+  const purchase = {
+    id: genId(), date: new Date().toISOString(), store,
+    items: items.map(item => ({ id: item.id, name: item.name, brand: item.brand||'', qty: item.qty, unit: item.unit, price: item.price, taxable: item.taxable||false, subtotal: item.price*item.qty })),
+    subtotal: window._paymentSubtotal||0, tax: window._paymentTax||0, total: window._paymentTotal||0
+  };
+  state.purchaseHistory.unshift(purchase);
+  state.lastPurchase = purchase;
+  purchase.items.forEach(item => {
+    if (item.price > 0) {
+      if (!state.priceTimeline[item.id]) state.priceTimeline[item.id] = [];
+      const cutoff = new Date(); cutoff.setMonth(cutoff.getMonth()-48);
+      state.priceTimeline[item.id] = state.priceTimeline[item.id].filter(e => new Date(e.date) >= cutoff);
+      state.priceTimeline[item.id].push({ date: purchase.date, price: item.price, store: store||'' });
+    }
+  });
+  Object.keys(state.cart).forEach(pid => { if (state.cart[pid]?.checked) delete state.cart[pid]; });
+  saveState(); closeModal();
+  showToast(`¡COMPRA REGISTRADA! ${fmt(purchase.total)} 🎉`, 'success');
+  setTimeout(() => switchTab('historial'), 600);
+  renderList();
+}
+
+function resetList() {
+  showModal(`
+    <div class="modal-sheet" style="max-width:380px;margin:20px;border-radius:20px;">
+      <div style="text-align:center;font-size:28px;margin:8px 0 4px;">🔄</div>
+      <div class="modal-title text-center">¿REINICIAR LISTA?</div>
+      <p style="text-align:center;color:var(--text-muted);margin-bottom:16px;">SE PERDERÁ LA SELECCIÓN ACTUAL. LOS PRECIOS GUARDADOS Y EL HISTORIAL SE CONSERVAN.</p>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-ghost" style="flex:1;padding:10px;border-radius:100px;border:1px solid var(--border);font-weight:600;" onclick="closeModal()">CANCELAR</button>
+        <button style="flex:1;padding:10px;border-radius:100px;background:var(--bg);color:var(--text);font-weight:600;border:1px solid var(--border);" onclick="confirmResetList()">REINICIAR</button>
+      </div>
+    </div>`, 'center');
+}
+function confirmResetList() { closeModal(); state.cart = {}; state.hiddenProducts = []; saveState(); renderList(); showToast('LISTA REINICIADA ✓', 'info'); }
+
+function resetAll() {
+  showModal(`
+    <div class="modal-sheet" style="max-width:380px;margin:20px;border-radius:20px;">
+      <div style="text-align:center;font-size:32px;margin:8px 0 4px;">⚠️</div>
+      <div class="modal-title text-center">¿BORRAR TODOS LOS DATOS?</div>
+      <p style="text-align:center;color:var(--text-muted);margin-bottom:16px;">SE ELIMINARÁN PRECIOS GUARDADOS, HISTORIAL DE COMPRAS, PRODUCTOS PERSONALIZADOS Y ESTADÍSTICAS.</p>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-ghost" style="flex:1;padding:10px;border-radius:100px;border:1px solid var(--border);font-weight:600;" onclick="closeModal()">CANCELAR</button>
+        <button style="flex:1;padding:10px;border-radius:100px;background:var(--danger);color:white;font-weight:600;border:none;" onclick="confirmResetAll()">CONTINUAR</button>
+      </div>
+    </div>`, 'center');
+}
+function confirmResetAll() {
+  closeModal();
+  showModal(`
+    <div class="modal-sheet" style="max-width:380px;margin:20px;border-radius:20px;">
+      <div style="text-align:center;font-size:32px;margin:8px 0 4px;">🗑️</div>
+      <div class="modal-title text-center">CONFIRMACIÓN FINAL</div>
+      <p style="text-align:center;color:var(--danger);font-weight:700;margin-bottom:16px;">ESTA ACCIÓN NO SE PUEDE DESHACER.</p>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-ghost" style="flex:1;padding:10px;border-radius:100px;border:1px solid var(--border);font-weight:600;" onclick="closeModal()">CANCELAR</button>
+        <button style="flex:1;padding:10px;border-radius:100px;background:var(--danger);color:white;font-weight:600;border:none;" onclick="doResetAll()">SÍ, BORRAR TODO</button>
+      </div>
+    </div>`, 'center');
+}
+function doResetAll() {
+  closeModal();
+  localStorage.removeItem('miMercado_v6');
+  state = { activeStore:'', storePrices:{}, cart:{}, customProducts:[], collapsedCats:{}, showPending:false, purchaseHistory:[], lastPurchase:null, priceTimeline:{}, hiddenProducts:[] };
+  allProducts = [...PRODUCTS_BASE];
+  saveState(); renderList(); renderHistory(); renderStats(); updateTotalBar();
+  showToast('APP REINICIADA. TODOS LOS DATOS HAN SIDO BORRADOS.', 'info');
+}
+
+function openAddProduct() {
+  showModal(`
+    <div class="modal-sheet" id="addProductSheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">AGREGAR PRODUCTO</div>
+      <div style="font-size:14px;color:var(--text-muted);margin-bottom:12px;">COMPLETA LOS DATOS DEL NUEVO ARTÍCULO</div>
+      <div class="search-catalog">
+        <input type="text" id="catalogSearch" placeholder="🔍 BUSCAR EN CATÁLOGO..." autocomplete="off" class="upper-input">
+        <div id="catalogResults" style="margin-top:6px;"></div>
+      </div>
+      <div class="detail-field"><label>NOMBRE DEL PRODUCTO *</label><input type="text" id="addName" placeholder="EJ: LECHE ENTERA" class="upper-input" autocomplete="off"></div>
+      <div class="detail-field"><label>CATEGORÍA</label><select id="addCat">${CATEGORIES.map(c => `<option value="${c}">${getCatEmoji(c)} ${c}</option>`).join('')}</select></div>
+      <div class="detail-field"><label>MARCA / PRESENTACIÓN</label><input type="text" id="addBrand" placeholder="EJ: DOS PINOS" class="upper-input"></div>
+      <div class="detail-field"><label>PRECIO UNITARIO</label><input type="number" id="addPrice" step="0.01" min="0" max="9999.99" placeholder="0.00"></div>
+      <div class="detail-field"><label>CANTIDAD Y UNIDAD</label><div class="qty-group"><input type="number" id="addQty" value="1" step="0.1" min="0.1" max="999" style="width:70px;text-align:center;"><select id="addUnit">${UNITS.map(u => `<option value="${u}">${u}</option>`).join('')}</select></div></div>
+      <div class="detail-field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="addTaxable"> ¿APLICA ITBMS 7%? (LIMPIEZA, HIGIENE, NO COMESTIBLES)</label></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn-ghost" style="flex:1;padding:10px;border-radius:100px;border:1px solid var(--border);font-weight:600;" onclick="closeModal()">CANCELAR</button>
+        <button style="flex:1;padding:10px;border-radius:100px;background:var(--accent);color:white;font-weight:700;border:none;box-shadow:var(--shadow-green);" onclick="submitAddProduct()">GUARDAR PRODUCTO</button>
+      </div>
+    </div>
+  `, 'bottom');
+  setupAddProductEvents();
+}
+
+function setupAddProductEvents() {
+  const catSearch = document.getElementById('catalogSearch');
+  const catResults = document.getElementById('catalogResults');
+  if (catSearch && catResults) {
+    catSearch.oninput = () => {
+      const q = catSearch.value.trim().toLowerCase();
+      if (q.length < 2) { catResults.innerHTML = ''; return; }
+      const matches = allProducts.filter(p => p.name.toLowerCase().includes(q)).slice(0, 6);
+      if (matches.length === 0) { catResults.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:6px;">NO HAY RESULTADOS</div>'; return; }
+      catResults.innerHTML = matches.map(p => `<div class="search-result" data-sr="${p.id}"><div><div class="sr-name">${p.name}</div><div style="font-size:12px;color:var(--text-muted);">${p.cat} · ${p.meta}</div></div><div class="sr-price">${fmt(p.prices[0])}</div></div>`).join('');
+      catResults.querySelectorAll('.search-result').forEach(el => {
+        el.onclick = () => {
+          const p = getProduct(el.dataset.sr);
+          if (p) {
+            document.getElementById('addName').value = p.name;
+            document.getElementById('addBrand').value = p.brands[0]?.name || '';
+            document.getElementById('addPrice').value = p.prices[0] || 0;
+            document.getElementById('addCat').value = p.cat;
+            document.getElementById('addUnit').value = p.unit || 'UNIDAD';
+            document.getElementById('addQty').value = p.qty || 1;
+            document.getElementById('addTaxable').checked = p.taxable || false;
+            catResults.innerHTML = ''; catSearch.value = '';
+            showToast('PRODUCTO SELECCIONADO ✓', 'success');
+          }
+        };
+      });
+    };
+  }
+}
+
+function submitAddProduct() {
+  const name = toUpper(document.getElementById('addName')?.value || '');
+  const cat = document.getElementById('addCat')?.value || 'OTROS';
+  const brand = toUpper(document.getElementById('addBrand')?.value || 'GENÉRICA');
+  const price = parseFloat(document.getElementById('addPrice')?.value) || 0;
+  const qty = parseFloat(document.getElementById('addQty')?.value) || 1;
+  const unit = document.getElementById('addUnit')?.value || 'UNIDAD';
+  const taxable = document.getElementById('addTaxable')?.checked || false;
+  if (name.length < 2) { showToast('EL NOMBRE DEBE TENER AL MENOS 2 CARACTERES', 'error'); return; }
+  if (price < 0.01) { showToast('EL PRECIO DEBE SER MAYOR A 0', 'error'); return; }
+  const newProduct = {
+    id: 'custom_'+genId(), cat, name, meta: 'PERSONALIZADO', prices: [price],
+    brands: [{ name: brand, price, size: `${qty} ${unit}` }], taxable, qty, unit, custom: true
+  };
+  allProducts.push(newProduct);
+  if (!state.customProducts) state.customProducts = [];
+  state.customProducts.push(newProduct);
+  saveState(); closeModal(); renderList();
+  showToast(`${name} AGREGADO ✓`, 'success');
+}
+
+function init() {
+  loadState();
+  if (state.activeStore) {
+    document.querySelectorAll('.store-chip-btn').forEach(el => el.classList.toggle('active', el.dataset.store === state.activeStore));
+    document.getElementById('storeChip').textContent = getStoreEmoji(state.activeStore)+' '+getStoreLabel(state.activeStore);
+    document.getElementById('storeChip').classList.add('show');
+  }
+  document.querySelectorAll('.tab-btn').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
+  let searchOpen = false;
+  document.getElementById('searchToggle').onclick = () => {
+    searchOpen = !searchOpen;
+    document.getElementById('searchWrap').classList.toggle('open', searchOpen);
+    document.getElementById('searchToggle').textContent = searchOpen ? '✕' : '🔍';
+    if (searchOpen) document.getElementById('searchInput').focus();
+  };
+  document.getElementById('searchClose').onclick = () => {
+    searchOpen = false;
+    document.getElementById('searchWrap').classList.remove('open');
+    document.getElementById('searchToggle').textContent = '🔍';
+    document.getElementById('searchInput').value = '';
+    renderList();
+  };
+  document.getElementById('searchInput').oninput = () => {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    document.querySelectorAll('.product-row[data-id]').forEach(row => {
+      const p = getProduct(row.dataset.id);
+      if (p) row.style.display = p.name.toLowerCase().includes(q) ? '' : 'none';
+    });
+  };
+  document.querySelectorAll('.store-chip-btn').forEach(el => {
+    el.onclick = () => {
+      const store = el.dataset.store;
+      state.activeStore = store;
+      document.querySelectorAll('.store-chip-btn').forEach(b => b.classList.toggle('active', b.dataset.store === state.activeStore));
+      const chip = document.getElementById('storeChip');
+      if (state.activeStore) {
+        chip.textContent = getStoreEmoji(state.activeStore)+' '+getStoreLabel(state.activeStore);
+        chip.classList.add('show');
+      } else { chip.classList.remove('show'); }
+      saveState(); renderList();
+    };
+  });
+  document.getElementById('pendingToggle').onclick = () => {
+    state.showPending = !state.showPending;
+    document.getElementById('pendingToggle').classList.toggle('active', state.showPending);
+    renderList();
+  };
+  if (state.showPending) document.getElementById('pendingToggle').classList.add('active');
+  document.getElementById('fabAdd').onclick = openAddProduct;
+  document.getElementById('resetListBtn').onclick = resetList;
+  document.getElementById('resetAllBtn').onclick = resetAll;
+  document.getElementById('payBtn').onclick = openPaymentModal;
+  renderList(); renderHistory(); renderStats();
+  document.getElementById('statsSearch').oninput = () => renderStats(document.getElementById('statsSearch').value);
+  if (!document.querySelector('.tab-btn.active')?.dataset.tab === 'lista') document.getElementById('fabAdd').classList.add('hidden');
+  console.log('🛒 MI MERCADO v6.0 — GUILLERMO CUSTODIO M. · GAC COMPANY · PANAMÁ 🇵🇦');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
